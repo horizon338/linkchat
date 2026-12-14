@@ -1,0 +1,12 @@
+target/
+.git/
+.idea/
+.vscode/
+*.iml
+*.log
+docs/
+loadtest/
+scripts/
+deploy/
+docker-compose.yml
+README.md

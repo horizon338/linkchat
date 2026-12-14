@@ -1,0 +1,110 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: linkchat
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:linkchat}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${MYSQL_USER:linkchat}
+    password: ${MYSQL_PASSWORD:linkchat123}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 2
+      pool-name: linkchat-hikari
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 3s
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 2147483647
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        linger.ms: 5
+        batch.size: 32768
+        compression.type: lz4
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      properties:
+        max.poll.records: 200
+        fetch.min.bytes: 16384
+        fetch.max.wait.ms: 50
+    listener:
+      ack-mode: manual
+      missing-topics-fatal: false
+  jackson:
+    time-zone: UTC
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: linkchat
+
+linkchat:
+  jwt:
+    secret: ${JWT_SECRET:linkchat-dev-secret-please-change-0123456789abcdef}
+    expire-hours: 168
+  push:
+    rate-threshold: 200
+    online-threshold: 500
+    load-product-threshold: 100000
+    cache-max-messages: 1000
+  ws:
+    batch-max-messages: 50
+    batch-max-bytes: 65536
+    batch-flush-interval-ms: 100
+    ack-timeout-ms: 5000
+    ack-max-retries: 3
+    heartbeat-timeout-seconds: 90
+  file:
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    public-endpoint: ${MINIO_PUBLIC_ENDPOINT:http://localhost:9000}
+    region: ${MINIO_REGION:us-east-1}
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin123}
+    bucket: linkchat
+    presign-expiry-minutes: 30
+    chunk-size: 5242880
+    max-file-size: 524288000
+    max-parts: 1000
+    orphan-ttl-hours: 6
+  ai:
+    assistant-username: ai
+    grpc-port: 9090
+  demo:
+    seed-users: true
+    seed-conversations: true
+
+logging:
+  level:
+    com.linkchat: INFO
+    org.apache.kafka: WARN

@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: linkchat
+    orgId: 1
+    folder: LinkChat
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards
